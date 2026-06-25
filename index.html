@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Raíces de Europa · Tests</title>
+<style>
+  :root{
+    --paper:#f4efe4; --card:#fffdf8; --ink:#23262d; --muted:#6f6c62;
+    --navy:#1f3a5f; --accent:#9c3d2e; --line:#e4dcca;
+    --good:#2e7d4f; --good-bg:#eaf5ec; --bad:#b3261e; --bad-bg:#fbecea; --blank:#8a857a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.5;
+    font-size:17px; padding:0 0 96px;
+    padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:0 16px}
+  h1{font-family:Georgia,serif; color:var(--navy); font-size:26px; margin:0; line-height:1.15}
+  header{padding:26px 0 16px; border-bottom:1px solid var(--line); margin-bottom:18px;
+    padding-top:calc(26px + env(safe-area-inset-top))}
+  header p{margin:8px 0 0; color:var(--muted); font-size:14.5px}
+
+  /* HOME */
+  .pool-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:18px}
+  .pool-num{font-family:Georgia,serif; font-size:40px; font-weight:800; color:var(--navy); line-height:1}
+  .pool-lbl{color:var(--muted); font-size:14px; margin-top:4px}
+  .label{font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); font-weight:700; margin:22px 0 10px}
+  .presets{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  .preset{
+    background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:16px 0;
+    font-size:20px; font-weight:800; color:var(--navy); text-align:center; cursor:pointer; font-family:Georgia,serif;
+  }
+  .preset.sel{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .customrow{display:flex; gap:10px; align-items:center; margin-top:12px}
+  .customrow input{
+    flex:1; font-size:18px; padding:13px 14px; border:1.5px solid var(--line); border-radius:11px;
+    background:#fff; font-family:inherit; min-width:0;
+  }
+  .hint{color:var(--muted); font-size:13.5px; margin-top:10px}
+
+  /* QUESTION CARDS */
+  .q{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 16px; margin:14px 0}
+  .q .num{color:var(--muted); font-weight:700; font-size:13px}
+  .q .stem{font-size:17.5px; font-weight:600; margin:6px 0 14px; color:#1b1e24}
+  .opt{
+    display:flex; gap:12px; align-items:flex-start; padding:14px; margin:9px 0;
+    border:1.5px solid var(--line); border-radius:11px; background:#fff; cursor:pointer; font-size:16.5px;
+    min-height:52px;
+  }
+  .opt .letter{flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:1.5px solid #c4bba4;
+    display:grid; place-items:center; font-weight:700; font-size:14px; color:var(--muted); background:#fbf7ec}
+  .opt.sel{border-color:var(--navy); background:#eef3f9}
+  .opt.sel .letter{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .graded .opt{cursor:default}
+  .opt.correct{border-color:var(--good); background:var(--good-bg)}
+  .opt.correct .letter{background:var(--good); color:#fff; border-color:var(--good)}
+  .opt.wrong{border-color:var(--bad); background:var(--bad-bg)}
+  .opt.wrong .letter{background:var(--bad); color:#fff; border-color:var(--bad)}
+  .why{display:none; font-size:15px; color:#46433c; background:#f7f3e8; border-left:3px solid var(--accent);
+    border-radius:0 8px 8px 0; padding:11px 14px; margin-top:12px}
+  .graded .why{display:block}
+  .why b{color:var(--accent)}
+
+  /* RESULTS */
+  #results{background:var(--card); border:1px solid var(--line); border-top:5px solid var(--navy);
+    border-radius:14px; padding:20px; margin:6px 0 18px}
+  #results h2{font-family:Georgia,serif; color:var(--navy); margin:0 0 14px; font-size:23px}
+  .scores{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:14px}
+  .sc{background:#fbf7ec; border:1px solid var(--line); border-radius:11px; padding:14px; text-align:center}
+  .sc .big{font-size:30px; font-weight:800; font-family:Georgia,serif; line-height:1}
+  .sc .l{font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-top:5px}
+  .sumline{font-size:15px; color:#46433c; margin:6px 0}
+
+  /* BAR */
+  .bar{position:fixed; left:0; right:0; bottom:0; background:rgba(255,253,248,.97);
+    border-top:1px solid var(--line); backdrop-filter:blur(6px); z-index:50;
+    box-shadow:0 -4px 18px rgba(0,0,0,.06); padding-bottom:env(safe-area-inset-bottom)}
+  .bar .wrap{display:flex; align-items:center; gap:12px; padding:12px 16px}
+  .barinfo{font-size:14px; color:var(--muted); font-weight:600; flex:1}
+  .barinfo b{color:var(--navy)}
+  button{font-family:inherit; font-size:17px; font-weight:700; border-radius:12px; padding:15px 22px;
+    border:1.5px solid transparent; cursor:pointer; min-height:52px}
+  .btn-primary{background:var(--navy); color:#fff; width:100%}
+  .btn-primary:disabled{opacity:.4}
+  .btn-ghost{background:transparent; color:var(--navy); border-color:#c4bba4}
+  .linkbtn{background:none; border:none; color:var(--accent); font-weight:700; font-size:14px; padding:8px 0; cursor:pointer; min-height:auto}
+  .toast{position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:var(--navy); color:#fff;
+    padding:11px 18px; border-radius:10px; font-size:14.5px; font-weight:600; opacity:0; transition:opacity .2s;
+    pointer-events:none; z-index:60; max-width:90%}
+  .toast.show{opacity:1}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Las raíces de Europa</h1>
+    <p>Generador de tests · corrección +1 / −0,25 / 0</p>
+  </header>
+  <div id="app"></div>
+  <footer id="foot"></footer>
+</div>
+
+<div class="bar"><div class="wrap" id="bar"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="questions.js"></script>
+<script>
+const TOTAL = (window.QUESTIONS||[]).length;
+const USED_KEY="rde_used_v1", ACTIVE_KEY="rde_active_v1";
+let chosenN = 20, exam=null, view="home";
+
+function getUsed(){ try{return new Set(JSON.parse(localStorage.getItem(USED_KEY)||"[]"));}catch(e){return new Set();} }
+function setUsed(s){ localStorage.setItem(USED_KEY, JSON.stringify([...s])); }
+function available(){ const u=getUsed(); return window.QUESTIONS.filter(q=>!u.has(q.id)); }
+function saveActive(){ localStorage.setItem(ACTIVE_KEY, JSON.stringify(exam)); }
+function loadActive(){ try{return JSON.parse(localStorage.getItem(ACTIVE_KEY));}catch(e){return null;} }
+function clearActive(){ localStorage.removeItem(ACTIVE_KEY); exam=null; }
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startExam(n){
+  const pool = available();
+  const take = Math.min(n, pool.length);
+  const picked = shuffle(pool.slice()).slice(0, take);
+  // mark used
+  const u=getUsed(); picked.forEach(q=>u.add(q.id)); setUsed(u);
+  // build items with shuffled options
+  const items = picked.map(q=>{
+    const idx=[0,1,2,3]; shuffle(idx);
+    const opts=idx.map(i=>q.options[i]);
+    const correct=idx.indexOf(q.correct);
+    return {id:q.id, q:q.q, opts, correct, why:q.why, pick:null};
+  });
+  exam={items, graded:false};
+  saveActive();
+  view="exam"; render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  if(view==="home") return renderHome();
+  if(view==="exam") return renderExam();
+  if(view==="results") return renderResults();
+}
+
+function renderHome(){
+  const avail=available().length;
+  const app=document.getElementById("app");
+  const resume = loadActive();
+  let resumeHtml="";
+  if(resume && !resume.graded){
+    const answered=resume.items.filter(i=>i.pick!=null).length;
+    resumeHtml=`<div class="pool-card" style="border-color:var(--navy)">
+      <div style="font-weight:700; color:var(--navy); margin-bottom:8px">Tienes un examen a medias</div>
+      <div class="pool-lbl">${resume.items.length} preguntas · ${answered} respondidas</div>
+      <button class="btn-primary" style="margin-top:12px" onclick="resumeExam()">Continuar examen</button>
+    </div>`;
+  }
+  const presetsAll=[10,20,30,40];
+  app.innerHTML=`
+    ${resumeHtml}
+    <div class="pool-card">
+      <div class="pool-num">${avail}</div>
+      <div class="pool-lbl">preguntas disponibles (de ${TOTAL}, sin repetir)</div>
+      ${avail===0?`<button class="btn-primary" style="margin-top:12px" onclick="resetPool()">Reiniciar banco</button>`:``}
+    </div>
+    <div class="label">¿Cuántas preguntas?</div>
+    <div class="presets" id="presets">
+      ${presetsAll.map(p=>`<div class="preset ${p===chosenN?'sel':''}" data-n="${p}">${p}</div>`).join("")}
+    </div>
+    <div class="customrow">
+      <input id="customN" type="number" inputmode="numeric" min="1" max="${avail}" placeholder="Otra cantidad" value="${chosenN}">
+    </div>
+    <div class="hint">Las preguntas que uses salen del banco y no se repetirán en futuros tests.</div>
+  `;
+  document.querySelectorAll(".preset").forEach(p=>p.addEventListener("click",()=>{
+    chosenN=+p.dataset.n; document.getElementById("customN").value=chosenN; syncPresets();
+  }));
+  document.getElementById("customN").addEventListener("input",e=>{
+    chosenN=Math.max(1, Math.min(avail, +e.target.value||0)); syncPresets();
+  });
+  renderBar();
+  document.getElementById("foot").innerHTML = `<button class="linkbtn" onclick="resetPool()">Reiniciar banco completo</button>`;
+}
+function syncPresets(){
+  document.querySelectorAll(".preset").forEach(p=>p.classList.toggle("sel", +p.dataset.n===chosenN));
+}
+
+function renderExam(){
+  const app=document.getElementById("app");
+  app.innerHTML = exam.items.map((it,qi)=>`
+    <div class="q ${exam.graded?'graded':''}" id="q${qi}">
+      <div class="num">Pregunta ${qi+1} de ${exam.items.length}</div>
+      <div class="stem">${esc(it.q)}</div>
+      ${it.opts.map((o,pos)=>`
+        <div class="opt ${it.pick===pos?'sel':''}" data-q="${qi}" data-pos="${pos}">
+          <span class="letter">${"ABCD"[pos]}</span><span>${esc(o)}</span>
+        </div>`).join("")}
+      <div class="why"><b>Por qué:</b> ${esc(it.why)}</div>
+    </div>`).join("");
+  if(!exam.graded){
+    app.querySelectorAll(".opt").forEach(el=>el.addEventListener("click",onPick));
+  } else { applyGradeStyles(); }
+  document.getElementById("foot").innerHTML="";
+  renderBar();
+}
+
+function onPick(e){
+  const el=e.currentTarget, qi=+el.dataset.q, pos=+el.dataset.pos;
+  const it=exam.items[qi];
+  const opts=document.getElementById("q"+qi).querySelectorAll(".opt");
+  if(it.pick===pos){ it.pick=null; opts[pos].classList.remove("sel"); }
+  else { it.pick=pos; opts.forEach(o=>o.classList.remove("sel")); opts[pos].classList.add("sel"); }
+  saveActive(); renderBar();
+}
+
+function gradeExam(){
+  exam.graded=true; saveActive();
+  view="results"; render(); window.scrollTo(0,0);
+}
+
+function applyGradeStyles(){
+  exam.items.forEach((it,qi)=>{
+    const opts=document.getElementById("q"+qi).querySelectorAll(".opt");
+    opts[it.correct].classList.add("correct");
+    if(it.pick!=null && it.pick!==it.correct) opts[it.pick].classList.add("wrong");
+  });
+}
+
+function renderResults(){
+  let ac=0,fa=0,bl=0;
+  exam.items.forEach(it=>{ if(it.pick==null) bl++; else if(it.pick===it.correct) ac++; else fa++; });
+  const total=exam.items.length;
+  const bruto=ac - fa*0.25;
+  const nota=Math.max(0, bruto/total*10);
+  const ncolor = nota>=5?"var(--good)":"var(--bad)";
+  const app=document.getElementById("app");
+  app.innerHTML=`
+    <div id="results">
+      <h2>Resultado</h2>
+      <div class="scores">
+        <div class="sc"><div class="big" style="color:var(--good)">${ac}</div><div class="l">Aciertos</div></div>
+        <div class="sc"><div class="big" style="color:var(--bad)">${fa}</div><div class="l">Fallos</div></div>
+        <div class="sc"><div class="big" style="color:var(--blank)">${bl}</div><div class="l">En blanco</div></div>
+        <div class="sc"><div class="big" style="color:${ncolor}">${nota.toFixed(2)}</div><div class="l">Nota / 10</div></div>
+      </div>
+      <div class="sumline">Puntuación: <b>${bruto.toFixed(2)} / ${total}</b> (${ac} × 1 − ${fa} × 0,25)</div>
+      <div class="sumline">${nota>=5?"Aprobado ✓":"A seguir repasando"}. Revisa abajo cada pregunta.</div>
+    </div>` + exam.items.map((it,qi)=>`
+      <div class="q graded" id="q${qi}">
+        <div class="num">Pregunta ${qi+1}</div>
+        <div class="stem">${esc(it.q)}</div>
+        ${it.opts.map((o,pos)=>`
+          <div class="opt" data-q="${qi}" data-pos="${pos}">
+            <span class="letter">${"ABCD"[pos]}</span><span>${esc(o)}</span>
+          </div>`).join("")}
+        <div class="why"><b>Por qué:</b> ${esc(it.why)}</div>
+      </div>`).join("");
+  applyGradeStyles();
+  document.getElementById("foot").innerHTML="";
+  renderBar();
+}
+
+function renderBar(){
+  const bar=document.getElementById("bar");
+  if(view==="home"){
+    const avail=available().length;
+    bar.innerHTML=`<button class="btn-primary" ${avail===0?'disabled':''} onclick="onStart()">Empezar examen de ${Math.min(chosenN,avail||chosenN)} preguntas</button>`;
+  } else if(view==="exam"){
+    const n=exam.items.filter(i=>i.pick!=null).length;
+    bar.innerHTML=`<span class="barinfo">Respondidas <b>${n}</b>/${exam.items.length}</span>
+      <button class="btn-primary" style="width:auto" onclick="gradeExam()">Corregir</button>`;
+  } else {
+    bar.innerHTML=`<button class="btn-primary" onclick="finish()">Terminar y volver</button>`;
+  }
+}
+
+function onStart(){
+  const avail=available().length;
+  if(avail===0) return;
+  startExam(Math.min(chosenN, avail));
+}
+function resumeExam(){ exam=loadActive(); view = exam.graded?"results":"exam"; render(); window.scrollTo(0,0); }
+function finish(){ clearActive(); view="home"; render(); window.scrollTo(0,0); }
+function resetPool(){
+  if(confirm("¿Reiniciar el banco? Volverán a estar disponibles las 328 preguntas y se borra el progreso del pool.")){
+    localStorage.removeItem(USED_KEY); clearActive(); view="home"; render(); toast("Banco reiniciado");
+  }
+}
+function esc(s){ return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+
+// resume in-progress graded exam on load
+(function init(){
+  if(!TOTAL){ document.getElementById("app").innerHTML="<p>No se pudo cargar el banco de preguntas.</p>"; return; }
+  render();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
